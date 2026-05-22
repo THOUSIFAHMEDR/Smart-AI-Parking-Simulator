@@ -1,0 +1,18 @@
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+Thumbs.db
+db.webmaster
+Desktop.ini
+.DS_Store
+
+# Temporary files
+*.tmp
+*.log

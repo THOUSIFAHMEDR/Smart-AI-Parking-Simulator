@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARK.AI // Smart AI-Based Parking Control & Simulator</title>
+    <meta name="description" content="Futuristic AI-powered parking lot routing and monitoring system dashboard featuring real-time pathfinding, computer vision license plate scanning, and sound synthesizers.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-container"></div>
+    
+    <div class="dashboard-wrapper">
+        <!-- HEADER -->
+        <header class="main-header glass-card">
+            <div class="logo-area">
+                <div class="logo-icon-wrap">
+                    <i data-lucide="cpu" class="neon-icon-blue logo-icon"></i>
+                </div>
+                <div>
+                    <h1>PARK<span class="neon-text-blue">.AI</span></h1>
+                    <p class="subtitle">Autonomous Parking Management System</p>
+                </div>
+            </div>
+            
+            <div class="header-stats">
+                <div class="h-stat-item">
+                    <span class="label"><i data-lucide="shield-alert" class="stat-icon"></i> System Status</span>
+                    <span class="value text-success glow-green"><span class="pulse-dot"></span> OPERATIONAL</span>
+                </div>
+                <div class="h-stat-item">
+                    <span class="label"><i data-lucide="gauge" class="stat-icon"></i> AI Efficiency</span>
+                    <span class="value text-info glow-blue" id="ai-efficiency-val">98.7%</span>
+                </div>
+                <div class="h-stat-item">
+                    <span class="label"><i data-lucide="clock" class="stat-icon"></i> Local Time</span>
+                    <span class="value mono" id="virtual-time">21:10:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="dashboard-grid">
+            
+            <!-- LEFT PANEL: CONTROL CENTER -->
+            <section class="control-panel glass-card">
+                <div class="panel-header">
+                    <i data-lucide="sliders-horizontal" class="panel-icon text-primary"></i>
+                    <h2>System Control Center</h2>
+                </div>
+                
+                <!-- Spawner Controls -->
+                <div class="control-group">
+                    <h3>Simulation Engine</h3>
+                    
+                    <div class="control-item">
+                        <div class="control-label-row">
+                            <label for="spawn-rate">Vehicle Arrival Rate</label>
+                            <span class="control-val" id="spawn-rate-lbl">Medium (6s)</span>
+                        </div>
+                        <input type="range" id="spawn-rate" min="2" max="15" value="6" step="1">
+                    </div>
+                    
+                    <div class="control-item">
+                        <div class="control-label-row">
+                            <label for="simulation-speed">Core Velocity</label>
+                            <span class="control-val" id="sim-speed-lbl">1.0x</span>
+                        </div>
+                        <input type="range" id="simulation-speed" min="0.5" max="3" value="1.0" step="0.5">
+                    </div>
+
+                    <!-- AI Mode / Strategy -->
+                    <div class="control-item toggle-item">
+                        <span class="control-label">Adaptive AI Routing</span>
+                        <label class="switch-container">
+                            <input type="checkbox" id="ai-routing-toggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>AI Optimization Core</h3>
+                    <div class="strategy-selector">
+                        <button class="strategy-btn active" data-strategy="eco" title="Minimizes driving distance and idle emissions. Priority to heavy/EV vehicles.">
+                            <i data-lucide="leaf"></i> Eco-Routing
+                        </button>
+                        <button class="strategy-btn" data-strategy="closest" title="Standard routing to absolute nearest empty spot.">
+                            <i data-lucide="navigation"></i> Closest Spot
+                        </button>
+                        <button class="strategy-btn" data-strategy="revenue" title="Prioritizes dynamic pricing spots and premium slots for short-term stays.">
+                            <i data-lucide="coins"></i> Rev-Optimize
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manual Trigger Panel -->
+                <div class="control-group">
+                    <h3>Manual Dispatch</h3>
+                    <div class="spawn-buttons">
+                        <button class="spawn-btn btn-std" id="spawn-standard">
+                            <i data-lucide="car"></i> Standard
+                        </button>
+                        <button class="spawn-btn btn-ev" id="spawn-ev">
+                            <i data-lucide="zap"></i> EV Charger
+                        </button>
+                        <button class="spawn-btn btn-vip" id="spawn-vip">
+                            <i data-lucide="accessibility"></i> Disabled/VIP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Incident Controls -->
+                <div class="control-group">
+                    <h3>Simulate Incidents</h3>
+                    <div class="incident-buttons">
+                        <button class="incident-btn btn-warning" id="block-random">
+                            <i data-lucide="ban"></i> Block Slot
+                        </button>
+                        <button class="incident-btn btn-danger" id="clear-parking">
+                            <i data-lucide="trash-2"></i> Flush Grid
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sound Configuration -->
+                <div class="control-group bottom-controls">
+                    <div class="sound-toggle-row">
+                        <span>Dashboard Soundscapes (Web Audio)</span>
+                        <button class="sound-btn active" id="toggle-sound">
+                            <i data-lucide="volume-2" id="sound-icon"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTER PANEL: LIVE VISUALIZATION GRID -->
+            <section class="simulation-canvas-area glass-card">
+                <div class="panel-header canvas-header">
+                    <div class="flex-align">
+                        <i data-lucide="layout-grid" class="panel-icon text-info"></i>
+                        <h2>Real-Time Parking Grid</h2>
+                    </div>
+                    <div class="legend">
+                        <span class="legend-item"><span class="legend-color std"></span> Std</span>
+                        <span class="legend-item"><span class="legend-color ev"></span> EV</span>
+                        <span class="legend-item"><span class="legend-color vip"></span> Access</span>
+                        <span class="legend-item"><span class="legend-color occ"></span> Full</span>
+                        <span class="legend-item"><span class="legend-color blocked"></span> Blocked</span>
+                    </div>
+                </div>
+
+                <div class="simulator-stage" id="simulator-stage">
+                    <!-- Virtual Grid Lane Lines, Entryway, Paths will be drawn here -->
+                    <div class="entrance-gate">
+                        <div class="gate-arm" id="gate-arm"></div>
+                        <span class="gate-label">AI SPAN GATE</span>
+                    </div>
+                    
+                    <div class="parking-lot-grid" id="parking-lot-grid">
+                        <!-- Parking spots generated dynamically by JS -->
+                    </div>
+
+                    <!-- Animation layer for moving vehicles -->
+                    <div class="animation-container" id="animation-container"></div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: CAMERA SCANNER & ANALYTICS -->
+            <section class="scanner-analytics glass-card">
+                <div class="panel-header">
+                    <i data-lucide="radar" class="panel-icon text-warning"></i>
+                    <h2>Visual AI Inspector</h2>
+                </div>
+
+                <!-- Computer Vision Camera Simulation -->
+                <div class="cv-camera-feed-container">
+                    <div class="cv-overlay">
+                        <div class="cv-scanner-line"></div>
+                        <div class="cv-rect" id="cv-rect"></div>
+                        <div class="cv-tag" id="cv-tag">
+                            <span class="cv-tag-title">CAM-01 ACTIVE</span>
+                            <span class="cv-tag-body" id="cv-tag-text">SCANNING SPOT A-01...</span>
+                        </div>
+                        <div class="cv-lens-grid"></div>
+                        <div class="cv-rec-dot">REC</div>
+                    </div>
+                    <canvas id="cv-canvas" width="320" height="180"></canvas>
+                </div>
+
+                <!-- Real-Time Analytical Gauges -->
+                <div class="analytics-row">
+                    <div class="gauge-card glass-card-nested">
+                        <div class="gauge-header">
+                            <i data-lucide="percent" class="stat-icon-s text-primary"></i>
+                            <span>Occupancy</span>
+                        </div>
+                        <div class="gauge-svg-wrap">
+                            <svg class="progress-ring" width="80" height="80">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                <circle class="progress-ring__circle" id="occupancy-gauge" stroke="var(--neon-blue)" stroke-width="6" stroke-linecap="round" fill="transparent" r="34" cx="40" cy="40"/>
+                            </svg>
+                            <div class="gauge-value" id="occupancy-val">0%</div>
+                        </div>
+                        <div class="gauge-footer" id="capacity-fraction">0 / 24 Spots</div>
+                    </div>
+
+                    <div class="gauge-card glass-card-nested">
+                        <div class="gauge-header">
+                            <i data-lucide="zap" class="stat-icon-s text-success"></i>
+                            <span>EV Utility</span>
+                        </div>
+                        <div class="gauge-svg-wrap">
+                            <svg class="progress-ring" width="80" height="80">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                <circle class="progress-ring__circle" id="ev-gauge" stroke="var(--neon-green)" stroke-width="6" stroke-linecap="round" fill="transparent" r="34" cx="40" cy="40"/>
+                            </svg>
+                            <div class="gauge-value text-success" id="ev-val">0%</div>
+                        </div>
+                        <div class="gauge-footer" id="ev-fraction">0 / 6 Active</div>
+                    </div>
+                </div>
+
+                <!-- Financial Counters & Efficiency stats -->
+                <div class="data-ledger glass-card-nested">
+                    <div class="ledger-row">
+                        <span class="ledger-label"><i data-lucide="banknote" class="tiny-icon"></i> Project'd Rev:</span>
+                        <span class="ledger-val text-primary" id="revenue-val">$0.00</span>
+                    </div>
+                    <div class="ledger-row">
+                        <span class="ledger-label"><i data-lucide="alert-triangle" class="tiny-icon"></i> Infractions Auto-Fined:</span>
+                        <span class="ledger-val text-danger" id="infractions-val">0</span>
+                    </div>
+                    <div class="ledger-row">
+                        <span class="ledger-label"><i data-lucide="activity" class="tiny-icon"></i> Avg. Search Time:</span>
+                        <span class="ledger-val mono text-warning" id="search-time-val">1.2s</span>
+                    </div>
+                </div>
+
+                <!-- AI System Console -->
+                <div class="ai-console">
+                    <div class="console-title">
+                        <div class="flex-align">
+                            <span class="blink-dot"></span>
+                            <span>DECISION TELEMETRY STREAM</span>
+                        </div>
+                        <span class="sys-class">SYSTEM_v4.2</span>
+                    </div>
+                    <div class="console-body" id="console-logs">
+                        <!-- AI console logs print here dynamically -->
+                        <div class="log-line text-info">[SYSTEM] Initializing AI Optimization Grid.</div>
+                        <div class="log-line text-success">[SYSTEM] Neural pathway loaded. Multi-factor cost formulas active.</div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+        
+        <!-- FOOTER & SEO META -->
+        <footer class="main-footer">
+            <p>Smart AI-Based Parking Simulator Dashboard &copy; 2026. Built with high-fidelity analytics and path planning algorithms.</p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
